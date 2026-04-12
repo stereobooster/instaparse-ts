@@ -22,10 +22,7 @@ import {
 } from "./combinators.js";
 import { applyStandardReductions } from "./reduction.js";
 import { parse } from "./gll.js";
-import {
-  throwRuntimeException,
-  throwIllegalArgumentException,
-} from "./util.js";
+import { throwRuntimeException, throwIllegalArgumentException } from "./util.js";
 import { Failure } from "./types.js";
 import type { Parser, Grammar } from "./types.js";
 import { pprintFailure } from "./failure.js";
@@ -52,9 +49,7 @@ function normalizeResult(result: unknown): unknown {
 
 export let caseInsensitiveLiterals: boolean | "default" = "default";
 
-export function setCaseInsensitiveLiterals(
-  val: boolean | "default",
-): void {
+export function setCaseInsensitiveLiterals(val: boolean | "default"): void {
   caseInsensitiveLiterals = val;
 }
 
@@ -93,29 +88,14 @@ function makeCfg(allowNamespacedNts: boolean): Grammar {
   return applyStandardReductions(
     "hiccup",
     new Map<string, Parser>([
-      [
-        "rules",
-        hideTag(cat(optWhitespace, plus(nt("rule")))),
-      ],
-      [
-        "comment",
-        cat(string("(*"), nt("inside-comment"), string("*)")),
-      ],
+      ["rules", hideTag(cat(optWhitespace, plus(nt("rule"))))],
+      ["comment", cat(string("(*"), nt("inside-comment"), string("*)"))],
       [
         "inside-comment",
-        cat(
-          regexp(insideComment),
-          star(cat(nt("comment"), regexp(insideComment))),
-        ),
+        cat(regexp(insideComment), star(cat(nt("comment"), regexp(insideComment)))),
       ],
-      [
-        "opt-whitespace",
-        cat(regexp(ws), star(cat(nt("comment"), regexp(ws)))),
-      ],
-      [
-        "rule-separator",
-        alt(string(":"), string(":="), string("::="), string("=")),
-      ],
+      ["opt-whitespace", cat(regexp(ws), star(cat(nt("comment"), regexp(ws))))],
+      ["rule-separator", alt(string(":"), string(":="), string("::="), string("="))],
       [
         "rule",
         cat(
@@ -127,11 +107,7 @@ function makeCfg(allowNamespacedNts: boolean): Grammar {
           hide(
             alt(
               nt("opt-whitespace"),
-              cat(
-                nt("opt-whitespace"),
-                alt(string(";"), string(".")),
-                nt("opt-whitespace"),
-              ),
+              cat(nt("opt-whitespace"), alt(string(";"), string(".")), nt("opt-whitespace")),
             ),
           ),
         ),
@@ -140,128 +116,50 @@ function makeCfg(allowNamespacedNts: boolean): Grammar {
         "nt",
         cat(
           neg(nt("epsilon")),
-          regexp(
-            allowNamespacedNts
-              ? nonTerminalNamespaceAllowedRe
-              : nonTerminalRe,
-          ),
+          regexp(allowNamespacedNts ? nonTerminalNamespaceAllowedRe : nonTerminalRe),
         ),
       ],
       [
         "hide-nt",
-        cat(
-          hide(string("<")),
-          optWhitespace,
-          nt("nt"),
-          optWhitespace,
-          hide(string(">")),
-        ),
+        cat(hide(string("<")), optWhitespace, nt("nt"), optWhitespace, hide(string(">"))),
       ],
       ["alt-or-ord", hideTag(alt(nt("alt"), nt("ord")))],
       [
         "alt",
-        cat(
-          nt("cat"),
-          star(
-            cat(
-              optWhitespace,
-              hide(string("|")),
-              optWhitespace,
-              nt("cat"),
-            ),
-          ),
-        ),
+        cat(nt("cat"), star(cat(optWhitespace, hide(string("|")), optWhitespace, nt("cat")))),
       ],
       [
         "ord",
-        cat(
-          nt("cat"),
-          plus(
-            cat(
-              optWhitespace,
-              hide(string("/")),
-              optWhitespace,
-              nt("cat"),
-            ),
-          ),
-        ),
+        cat(nt("cat"), plus(cat(optWhitespace, hide(string("/")), optWhitespace, nt("cat")))),
       ],
       [
         "paren",
-        cat(
-          hide(string("(")),
-          optWhitespace,
-          nt("alt-or-ord"),
-          optWhitespace,
-          hide(string(")")),
-        ),
+        cat(hide(string("(")), optWhitespace, nt("alt-or-ord"), optWhitespace, hide(string(")"))),
       ],
       [
         "hide",
-        cat(
-          hide(string("<")),
-          optWhitespace,
-          nt("alt-or-ord"),
-          optWhitespace,
-          hide(string(">")),
-        ),
+        cat(hide(string("<")), optWhitespace, nt("alt-or-ord"), optWhitespace, hide(string(">"))),
       ],
-      [
-        "cat",
-        plus(
-          cat(
-            optWhitespace,
-            alt(nt("factor"), nt("look"), nt("neg")),
-            optWhitespace,
-          ),
-        ),
-      ],
-      [
-        "string",
-        alt(regexp(singleQuotedString), regexp(doubleQuotedString)),
-      ],
-      [
-        "regexp",
-        alt(regexp(singleQuotedRegexp), regexp(doubleQuotedRegexp)),
-      ],
+      ["cat", plus(cat(optWhitespace, alt(nt("factor"), nt("look"), nt("neg")), optWhitespace))],
+      ["string", alt(regexp(singleQuotedString), regexp(doubleQuotedString))],
+      ["regexp", alt(regexp(singleQuotedRegexp), regexp(doubleQuotedRegexp))],
       [
         "opt",
         alt(
-          cat(
-            hide(string("[")),
-            optWhitespace,
-            nt("alt-or-ord"),
-            optWhitespace,
-            hide(string("]")),
-          ),
+          cat(hide(string("[")), optWhitespace, nt("alt-or-ord"), optWhitespace, hide(string("]"))),
           cat(nt("factor"), optWhitespace, hide(string("?"))),
         ),
       ],
       [
         "star",
         alt(
-          cat(
-            hide(string("{")),
-            optWhitespace,
-            nt("alt-or-ord"),
-            optWhitespace,
-            hide(string("}")),
-          ),
+          cat(hide(string("{")), optWhitespace, nt("alt-or-ord"), optWhitespace, hide(string("}"))),
           cat(nt("factor"), optWhitespace, hide(string("*"))),
         ),
       ],
-      [
-        "plus",
-        cat(nt("factor"), optWhitespace, hide(string("+"))),
-      ],
-      [
-        "look",
-        cat(hide(string("&")), optWhitespace, nt("factor")),
-      ],
-      [
-        "neg",
-        cat(hide(string("!")), optWhitespace, nt("factor")),
-      ],
+      ["plus", cat(nt("factor"), optWhitespace, hide(string("+")))],
+      ["look", cat(hide(string("&")), optWhitespace, nt("factor"))],
+      ["neg", cat(hide(string("!")), optWhitespace, nt("factor"))],
       [
         "epsilon",
         alt(
@@ -288,10 +186,7 @@ function makeCfg(allowNamespacedNts: boolean): Grammar {
           ),
         ),
       ],
-      [
-        "rules-or-parser",
-        hideTag(alt(nt("rules"), nt("alt-or-ord"))),
-      ],
+      ["rules-or-parser", hideTag(alt(nt("rules"), nt("alt-or-ord")))],
     ]),
   );
 }
@@ -319,10 +214,7 @@ function escapeStr(s: string): string {
           i += 2;
         }
       } else {
-        throwRuntimeException(
-          "Encountered backslash character at end of string: ",
-          s,
-        );
+        throwRuntimeException("Encountered backslash character at end of string: ", s);
       }
     } else if (c === '"') {
       result.push("\\", '"');
@@ -389,27 +281,15 @@ function buildRule(tree: HiccupTree): [string, Parser] | Parser {
     case "nt":
       return nt(content(tree) as string);
     case "alt":
-      return alt(
-        ...(contents(tree) as HiccupTree[]).map(
-          (c) => buildRule(c) as Parser,
-        ),
-      );
+      return alt(...(contents(tree) as HiccupTree[]).map((c) => buildRule(c) as Parser));
     case "ord":
-      return ord(
-        ...(contents(tree) as HiccupTree[]).map(
-          (c) => buildRule(c) as Parser,
-        ),
-      );
+      return ord(...(contents(tree) as HiccupTree[]).map((c) => buildRule(c) as Parser));
     case "paren":
       return buildRule(content(tree) as HiccupTree) as Parser;
     case "hide":
       return hide(buildRule(content(tree) as HiccupTree) as Parser);
     case "cat":
-      return cat(
-        ...(contents(tree) as HiccupTree[]).map(
-          (c) => buildRule(c) as Parser,
-        ),
-      );
+      return cat(...(contents(tree) as HiccupTree[]).map((c) => buildRule(c) as Parser));
     case "string":
       return stringPlus(processString(content(tree) as string), false);
     case "regexp":
@@ -462,9 +342,7 @@ export function seqNt(parser: Parser): string[] {
 
 export function checkGrammar(grammarMap: Map<string, Parser>): Map<string, Parser> {
   const validNts = new Set(grammarMap.keys());
-  const allNts = new Set(
-    [...grammarMap.values()].flatMap(seqNt),
-  );
+  const allNts = new Set([...grammarMap.values()].flatMap(seqNt));
   for (const ntName of allNts) {
     if (!validNts.has(ntName)) {
       throwRuntimeException(
@@ -488,10 +366,7 @@ export function buildParser(
   const grammar = allowNamespacedNts ? cfgAllowNamespacedNts : cfg;
   const rules = parse(grammar, "rules", spec, false);
   if (rules instanceof Failure) {
-    throwRuntimeException(
-      "Error parsing grammar specification:\n",
-      pprintFailure(rules),
-    );
+    throwRuntimeException("Error parsing grammar specification:\n", pprintFailure(rules));
   }
   const normalized = normalizeResult(rules) as HiccupTree[];
   const rulesList = Array.isArray(normalized) ? normalized : [normalized];
@@ -500,12 +375,7 @@ export function buildParser(
   );
   const startProduction = productions[0][0];
   return {
-    grammar: checkGrammar(
-      applyStandardReductions(
-        outputFormat,
-        new Map(productions),
-      ),
-    ),
+    grammar: checkGrammar(applyStandardReductions(outputFormat, new Map(productions))),
     startProduction,
     outputFormat,
   };
@@ -522,18 +392,13 @@ export function buildParserFromCombinators(
     );
   }
   return {
-    grammar: checkGrammar(
-      applyStandardReductions(outputFormat, grammarMap),
-    ),
+    grammar: checkGrammar(applyStandardReductions(outputFormat, grammarMap)),
     startProduction,
     outputFormat,
   };
 }
 
-export function ebnf(
-  spec: string,
-  opts?: { stringCi?: boolean },
-): Map<string, Parser> | Parser {
+export function ebnf(spec: string, opts?: { stringCi?: boolean }): Map<string, Parser> | Parser {
   const oldVal = caseInsensitiveLiterals;
   try {
     if (opts?.stringCi !== undefined) {
@@ -541,10 +406,7 @@ export function ebnf(
     }
     const rules = parse(cfg, "rules-or-parser", spec, false);
     if (rules instanceof Failure) {
-      throwRuntimeException(
-        "Error parsing grammar specification:\n",
-        pprintFailure(rules),
-      );
+      throwRuntimeException("Error parsing grammar specification:\n", pprintFailure(rules));
     }
     const normalized = normalizeResult(rules) as HiccupTree[];
     const rulesList = Array.isArray(normalized) ? normalized : [normalized];
@@ -553,9 +415,7 @@ export function ebnf(
       Array.isArray(rulesList[0]) &&
       (rulesList[0] as unknown[])[0] === "rule"
     ) {
-      return new Map(
-        rulesList.map((r) => buildRule(r as HiccupTree) as [string, Parser]),
-      );
+      return new Map(rulesList.map((r) => buildRule(r as HiccupTree) as [string, Parser]));
     }
     return buildRule(rulesList[0] as HiccupTree) as Parser;
   } finally {

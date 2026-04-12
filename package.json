@@ -2,6 +2,10 @@
   "name": "instaparse",
   "version": "0.1.0",
   "description": "Parser generator for context-free grammars, ported from Clojure",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -13,22 +17,19 @@
       "require": "./dist/index.cjs"
     }
   },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "build": "tsup src/index.ts --format esm,cjs --dts --minify --sourcemap",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "oxfmt": "oxlint --fix .",
-    "oxlint": "oxlint ."
+    "format": "oxfmt .",
+    "lint": "oxlint ."
   },
   "devDependencies": {
+    "oxfmt": "^0.44.0",
     "oxlint": "^1.59.0",
     "tsup": "^8.0.0",
     "typescript": "^5.4.0",
     "vitest": "^3.0.0"
-  },
-  "license": "MIT"
+  }
 }

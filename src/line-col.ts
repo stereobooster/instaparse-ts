@@ -7,11 +7,7 @@ interface Cursor {
   column: number;
 }
 
-function advanceCursor(
-  cursor: Cursor,
-  text: string,
-  newIndex: number,
-): Cursor {
+function advanceCursor(cursor: Cursor, text: string, newIndex: number): Cursor {
   if (cursor.index === newIndex) return cursor;
   let { index, line, column } = cursor;
   while (index < newIndex) {
@@ -38,27 +34,18 @@ function makeLineColFn(
   };
 }
 
-function hiccupAddLineColSpans(
-  lineColFn: (i: number) => Cursor,
-  parseTree: unknown,
-): unknown {
+function hiccupAddLineColSpans(lineColFn: (i: number) => Cursor, parseTree: unknown): unknown {
   if (!Array.isArray(parseTree) || parseTree.length === 0) {
     return parseTree;
   }
 
   const meta = getMeta(parseTree) || {};
-  const startIndex = meta["instaparse.gll/start-index"] as
-    | number
-    | undefined;
-  const endIndex = meta["instaparse.gll/end-index"] as
-    | number
-    | undefined;
+  const startIndex = meta["instaparse.gll/start-index"] as number | undefined;
+  const endIndex = meta["instaparse.gll/end-index"] as number | undefined;
 
   if (startIndex !== undefined && endIndex !== undefined) {
     const startCursor = lineColFn(startIndex);
-    const children = parseTree
-      .slice(1)
-      .map((child) => hiccupAddLineColSpans(lineColFn, child));
+    const children = parseTree.slice(1).map((child) => hiccupAddLineColSpans(lineColFn, child));
     const endCursor = lineColFn(endIndex);
 
     const result = [parseTree[0], ...children];
@@ -75,32 +62,19 @@ function hiccupAddLineColSpans(
   return parseTree;
 }
 
-function enliveAddLineColSpans(
-  lineColFn: (i: number) => Cursor,
-  parseTree: unknown,
-): unknown {
-  if (
-    parseTree === null ||
-    typeof parseTree !== "object" ||
-    !("tag" in parseTree)
-  ) {
+function enliveAddLineColSpans(lineColFn: (i: number) => Cursor, parseTree: unknown): unknown {
+  if (parseTree === null || typeof parseTree !== "object" || !("tag" in parseTree)) {
     return parseTree;
   }
 
   const node = parseTree as { tag: string; content: unknown[] | null };
   const meta = getMeta(parseTree) || {};
-  const startIndex = meta["instaparse.gll/start-index"] as
-    | number
-    | undefined;
-  const endIndex = meta["instaparse.gll/end-index"] as
-    | number
-    | undefined;
+  const startIndex = meta["instaparse.gll/start-index"] as number | undefined;
+  const endIndex = meta["instaparse.gll/end-index"] as number | undefined;
 
   if (startIndex !== undefined && endIndex !== undefined) {
     const startCursor = lineColFn(startIndex);
-    const children = (node.content || []).map((child) =>
-      enliveAddLineColSpans(lineColFn, child),
-    );
+    const children = (node.content || []).map((child) => enliveAddLineColSpans(lineColFn, child));
     const endCursor = lineColFn(endIndex);
 
     const result = { ...node, content: children };
@@ -130,19 +104,12 @@ export function addLineAndColumnInfo(
   if (parseTree instanceof Failure) return parseTree;
 
   // Enlive tree
-  if (
-    typeof parseTree === "object" &&
-    "tag" in parseTree
-  ) {
+  if (typeof parseTree === "object" && "tag" in parseTree) {
     return enliveAddLineColSpans(lineColFn, parseTree);
   }
 
   // Hiccup tree
-  if (
-    Array.isArray(parseTree) &&
-    parseTree.length > 0 &&
-    typeof parseTree[0] === "string"
-  ) {
+  if (Array.isArray(parseTree) && parseTree.length > 0 && typeof parseTree[0] === "string") {
     return hiccupAddLineColSpans(lineColFn, parseTree);
   }
 

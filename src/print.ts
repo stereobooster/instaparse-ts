@@ -2,12 +2,18 @@ import type { Parser, Grammar } from "./types.js";
 
 function regexpReplace(s: string): string {
   switch (s) {
-    case "\n": return "\\n";
-    case "\b": return "\\b";
-    case "\f": return "\\f";
-    case "\r": return "\\r";
-    case "\t": return "\\t";
-    default: return s;
+    case "\n":
+      return "\\n";
+    case "\b":
+      return "\\b";
+    case "\f":
+      return "\\f";
+    case "\r":
+      return "\\r";
+    case "\t":
+      return "\\t";
+    default:
+      return s;
   }
 }
 
@@ -29,11 +35,7 @@ export function charRangeToStr(lo: number, hi: number): string {
   return "%x" + numberToHexPadded(lo) + "-" + numberToHexPadded(hi);
 }
 
-function parenForTags(
-  tagSet: Set<string>,
-  hidden: boolean,
-  parser: Parser,
-): string {
+function parenForTags(tagSet: Set<string>, hidden: boolean, parser: Parser): string {
   if (!hidden && tagSet.has(parser.tag)) {
     return "(" + combinatorsToStr(parser, false) + ")";
   }
@@ -64,9 +66,7 @@ export function combinatorsToStr(p: Parser, hidden = false): string {
       }
       return parenForCompound(hidden, p.parser) + "{" + p.min + "}";
     case "alt":
-      return p.parsers
-        .map((sub) => parenForTags(new Set(["ord"]), hidden, sub))
-        .join(" | ");
+      return p.parsers.map((sub) => parenForTags(new Set(["ord"]), hidden, sub)).join(" | ");
     case "ord":
       return (
         parenForTags(new Set(["alt"]), hidden, p.parser1) +
@@ -74,9 +74,7 @@ export function combinatorsToStr(p: Parser, hidden = false): string {
         parenForTags(new Set(["alt"]), hidden, p.parser2)
       );
     case "cat":
-      return p.parsers
-        .map((sub) => parenForTags(new Set(["alt", "ord"]), hidden, sub))
-        .join(" ");
+      return p.parsers.map((sub) => parenForTags(new Set(["alt", "ord"]), hidden, sub)).join(" ");
     case "string":
       return JSON.stringify(p.string);
     case "string-ci":
@@ -100,11 +98,7 @@ function nonTerminalToStr(nt: string): string {
 
 function ruleToStr(nonTerminal: string, parser: Parser): string {
   const red = parser.red;
-  if (
-    red &&
-    typeof red !== "function" &&
-    red.reductionType === "raw"
-  ) {
+  if (red && typeof red !== "function" && red.reductionType === "raw") {
     return "<" + nonTerminal + ">" + " = " + combinatorsToStr(parser);
   }
   return nonTerminalToStr(nonTerminal) + " = " + combinatorsToStr(parser);

@@ -1,10 +1,7 @@
 import { Failure } from "./types.js";
 import { charRangeToStr, regexpToStr } from "./print.js";
 
-export function indexToLineColumn(
-  index: number,
-  text: string,
-): { line: number; column: number } {
+export function indexToLineColumn(index: number, text: string): { line: number; column: number } {
   let line = 1;
   let col = 1;
   for (let i = 0; i < index; i++) {
@@ -32,10 +29,7 @@ export function marker(text: string | undefined, n: number): string {
   return markerText.substring(0, n - 1) + "^";
 }
 
-export function augmentFailure(
-  failure: Failure,
-  text: string,
-): Failure {
+export function augmentFailure(failure: Failure, text: string): Failure {
   const lc = indexToLineColumn(failure.index, text);
   failure.line = lc.line;
   failure.column = lc.column;
@@ -64,25 +58,15 @@ function printReason(r: unknown): string {
 
 export function pprintFailure(failure: Failure): string {
   const lines: string[] = [];
-  lines.push(
-    `Parse error at line ${failure.line}, column ${failure.column}:`,
-  );
+  lines.push(`Parse error at line ${failure.line}, column ${failure.column}:`);
   lines.push(failure.text || "");
   lines.push(marker(failure.text, failure.column!));
 
   const fullReasons = [
-    ...new Set(
-      failure.reason
-        .filter((r) => r.full)
-        .map((r) => printReason(r.expecting)),
-    ),
+    ...new Set(failure.reason.filter((r) => r.full).map((r) => printReason(r.expecting))),
   ];
   const partialReasons = [
-    ...new Set(
-      failure.reason
-        .filter((r) => !r.full)
-        .map((r) => printReason(r.expecting)),
-    ),
+    ...new Set(failure.reason.filter((r) => !r.full).map((r) => printReason(r.expecting))),
   ];
 
   const total = fullReasons.length + partialReasons.length;

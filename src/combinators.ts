@@ -1,14 +1,5 @@
-import type {
-  Parser,
-  EpsilonParser,
-  Grammar,
-} from "./types.js";
-import {
-  rawNonTerminalReduction,
-  reductionTypes,
-  red,
-  singleton,
-} from "./reduction.js";
+import type { Parser, EpsilonParser, Grammar } from "./types.js";
+import { rawNonTerminalReduction, reductionTypes, red, singleton } from "./reduction.js";
 import { throwIllegalArgumentException } from "./util.js";
 
 export const Epsilon: EpsilonParser = { tag: "epsilon" };
@@ -47,10 +38,7 @@ function ord2(parser1: Parser, parser2: Parser): Parser {
 export function ord(...args: Parser[]): Parser {
   if (args.length === 0) return Epsilon;
   const [parser1, ...rest] = args;
-  const parsers =
-    parser1 === Epsilon
-      ? rest.filter((p) => p !== Epsilon)
-      : rest;
+  const parsers = parser1 === Epsilon ? rest.filter((p) => p !== Epsilon) : rest;
   if (parsers.length === 0) return parser1;
   return ord2(parser1, ord(...parsers));
 }
@@ -75,9 +63,7 @@ export function stringCi(s: string): Parser {
 export function unicodeChar(lo: number, hi?: number): Parser {
   const actualHi = hi ?? lo;
   if (lo > actualHi)
-    throw new Error(
-      "Character range minimum must be less than or equal the maximum",
-    );
+    throw new Error("Character range minimum must be less than or equal the maximum");
   return { tag: "char", lo, hi: actualHi };
 }
 
@@ -160,10 +146,7 @@ export function unhideAllContent(grammar: Grammar): Grammar {
   return result;
 }
 
-export function unhideTags(
-  reductionType: string,
-  grammar: Grammar,
-): Grammar {
+export function unhideTags(reductionType: string, grammar: Grammar): Grammar {
   const reductionFn = reductionTypes[reductionType];
   if (!reductionFn) {
     throwIllegalArgumentException(
@@ -179,10 +162,7 @@ export function unhideTags(
   return result;
 }
 
-export function unhideAll(
-  reductionType: string,
-  grammar: Grammar,
-): Grammar {
+export function unhideAll(reductionType: string, grammar: Grammar): Grammar {
   const reductionFn = reductionTypes[reductionType];
   if (!reductionFn) {
     throwIllegalArgumentException(
@@ -219,9 +199,7 @@ function autoWhitespaceParser(parser: Parser, wsParser: Parser): Parser {
     case "cat":
       return {
         ...parser,
-        parsers: parser.parsers.map((p) =>
-          autoWhitespaceParser(p, wsParser),
-        ),
+        parsers: parser.parsers.map((p) => autoWhitespaceParser(p, wsParser)),
       } as Parser;
     case "ord":
       return {
@@ -268,15 +246,9 @@ export function autoWhitespace(
   if (startRule) {
     const { red: startRed, ...rest } = startRule;
     const newStart = cat(rest as Parser, wsParser);
-    modifiedGrammar.set(
-      start,
-      startRed ? ({ ...newStart, red: startRed } as Parser) : newStart,
-    );
+    modifiedGrammar.set(start, startRed ? ({ ...newStart, red: startRed } as Parser) : newStart);
   }
 
-  const finalGrammar = new Map<string, Parser>([
-    ...modifiedGrammar,
-    ...newGrammarWs,
-  ]);
+  const finalGrammar = new Map<string, Parser>([...modifiedGrammar, ...newGrammarWs]);
   return finalGrammar;
 }

@@ -3,25 +3,15 @@ import { throwIllegalArgumentException } from "./util.js";
 
 type TransformMap = Record<string, (...args: unknown[]) => unknown>;
 
-function mergeMetaSafe(
-  obj: unknown,
-  metamap: Record<string, unknown>,
-): unknown {
+function mergeMetaSafe(obj: unknown, metamap: Record<string, unknown>): unknown {
   if (obj !== null && typeof obj === "object") {
     return mergeMeta(obj, metamap);
   }
   return obj;
 }
 
-function enliveTransform(
-  transformMap: TransformMap,
-  parseTree: unknown,
-): unknown {
-  if (
-    parseTree === null ||
-    typeof parseTree !== "object" ||
-    !("tag" in parseTree)
-  ) {
+function enliveTransform(transformMap: TransformMap, parseTree: unknown): unknown {
+  if (parseTree === null || typeof parseTree !== "object" || !("tag" in parseTree)) {
     return parseTree;
   }
 
@@ -38,19 +28,14 @@ function enliveTransform(
   }
 
   if (node.tag) {
-    const newContent = (node.content || []).map((child) =>
-      enliveTransform(transformMap, child),
-    );
+    const newContent = (node.content || []).map((child) => enliveTransform(transformMap, child));
     return { ...node, content: newContent };
   }
 
   return parseTree;
 }
 
-function hiccupTransform(
-  transformMap: TransformMap,
-  parseTree: unknown,
-): unknown {
+function hiccupTransform(transformMap: TransformMap, parseTree: unknown): unknown {
   if (!Array.isArray(parseTree) || parseTree.length === 0) {
     return parseTree;
   }
@@ -69,35 +54,22 @@ function hiccupTransform(
     return mergeMetaSafe(result, meta);
   }
 
-  const newChildren = parseTree
-    .slice(1)
-    .map((child) => hiccupTransform(transformMap, child));
+  const newChildren = parseTree.slice(1).map((child) => hiccupTransform(transformMap, child));
   const result = [tag, ...newChildren];
   safeWithMeta(result, meta);
   return result;
 }
 
-export function transform(
-  transformMap: TransformMap,
-  parseTree: unknown,
-): unknown {
+export function transform(transformMap: TransformMap, parseTree: unknown): unknown {
   if (typeof parseTree === "string") {
     return parseTree;
   }
 
-  if (
-    parseTree !== null &&
-    typeof parseTree === "object" &&
-    "tag" in parseTree
-  ) {
+  if (parseTree !== null && typeof parseTree === "object" && "tag" in parseTree) {
     return enliveTransform(transformMap, parseTree);
   }
 
-  if (
-    Array.isArray(parseTree) &&
-    parseTree.length > 0 &&
-    typeof parseTree[0] === "string"
-  ) {
+  if (Array.isArray(parseTree) && parseTree.length > 0 && typeof parseTree[0] === "string") {
     return hiccupTransform(transformMap, parseTree);
   }
 

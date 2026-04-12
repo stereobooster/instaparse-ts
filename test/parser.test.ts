@@ -49,8 +49,20 @@ describe("basic parsing (tutorial examples)", () => {
     const p = parser("S = ('a'+ 'b'+)*");
     expect(parse(p, "aaaaabbbaaaabb")).toEqual([
       "S",
-      "a", "a", "a", "a", "a", "b", "b", "b",
-      "a", "a", "a", "a", "b", "b",
+      "a",
+      "a",
+      "a",
+      "a",
+      "a",
+      "b",
+      "b",
+      "b",
+      "a",
+      "a",
+      "a",
+      "a",
+      "b",
+      "b",
     ]);
   });
 
@@ -62,15 +74,11 @@ describe("basic parsing (tutorial examples)", () => {
     expect(result.tag).toBe("S");
     expect(result.content[0].tag).toBe("AB");
     expect(result.content[0].content[0].tag).toBe("A");
-    expect(result.content[0].content[0].content).toEqual([
-      "a", "a", "a", "a", "a",
-    ]);
+    expect(result.content[0].content[0].content).toEqual(["a", "a", "a", "a", "a"]);
   });
 
   test("alternative separators", () => {
-    const p = parser(
-      "S:={AB}  ;\nAB ::= (A, B)\nA : \"a\" + ;\nB ='b' + ;",
-    );
+    const p = parser("S:={AB}  ;\nAB ::= (A, B)\nA : \"a\" + ;\nB ='b' + ;");
     const result = parse(p, "aaaaabbbaaaabb");
     expect(isFailure(result)).toBe(false);
   });
@@ -78,26 +86,17 @@ describe("basic parsing (tutorial examples)", () => {
 
 describe("hiding", () => {
   test("hide parens", () => {
-    const p = parser(
-      "paren-wrapped = <'('> seq-of-A-or-B <')'>\nseq-of-A-or-B = ('a' | 'b')*",
-    );
-    expect(parse(p, "(aba)")).toEqual([
-      "paren-wrapped",
-      ["seq-of-A-or-B", "a", "b", "a"],
-    ]);
+    const p = parser("paren-wrapped = <'('> seq-of-A-or-B <')'>\nseq-of-A-or-B = ('a' | 'b')*");
+    expect(parse(p, "(aba)")).toEqual(["paren-wrapped", ["seq-of-A-or-B", "a", "b", "a"]]);
   });
 
   test("hide tag", () => {
-    const p = parser(
-      "paren-wrapped = <'('> seq-of-A-or-B <')'>\n<seq-of-A-or-B> = ('a' | 'b')*",
-    );
+    const p = parser("paren-wrapped = <'('> seq-of-A-or-B <')'>\n<seq-of-A-or-B> = ('a' | 'b')*");
     expect(parse(p, "(aba)")).toEqual(["paren-wrapped", "a", "b", "a"]);
   });
 
   test("hide both tags", () => {
-    const p = parser(
-      "<paren-wrapped> = <'('> seq-of-A-or-B <')'>\n<seq-of-A-or-B> = ('a' | 'b')*",
-    );
+    const p = parser("<paren-wrapped> = <'('> seq-of-A-or-B <')'>\n<seq-of-A-or-B> = ('a' | 'b')*");
     const result = parse(p, "(aba)");
     // With both tags hidden, result is a flat list
     expect(isFailure(result)).toBe(false);
@@ -107,20 +106,12 @@ describe("hiding", () => {
 describe("left recursion", () => {
   test("left-recursive grammar parses", () => {
     const p = parser("S = S 'a' | Epsilon");
-    expect(parse(p, "aaaa")).toEqual([
-      "S",
-      ["S", ["S", ["S", ["S"], "a"], "a"], "a"],
-      "a",
-    ]);
+    expect(parse(p, "aaaa")).toEqual(["S", ["S", ["S", ["S", ["S"], "a"], "a"], "a"], "a"]);
   });
 
   test("right-recursive grammar parses", () => {
     const p = parser("S = 'a' S | '' ");
-    expect(parse(p, "aaaa")).toEqual([
-      "S",
-      "a",
-      ["S", "a", ["S", "a", ["S", "a", ["S"]]]],
-    ]);
+    expect(parse(p, "aaaa")).toEqual(["S", "a", ["S", "a", ["S", "a", ["S", "a", ["S"]]]]]);
   });
 });
 
@@ -212,10 +203,8 @@ describe("transform", () => {
     const addition = parser("plus = plus <'+'> plus | num\nnum = #'[0-9]'+");
     const result = transform(
       {
-        num: (...args: unknown[]) =>
-          parseInt((args as string[]).join(""), 10),
-        plus: (...args: unknown[]) =>
-          (args as number[]).reduce((a, b) => a + b, 0),
+        num: (...args: unknown[]) => parseInt((args as string[]).join(""), 10),
+        plus: (...args: unknown[]) => (args as number[]).reduce((a, b) => a + b, 0),
       },
       parse(addition, "1+2+3+4+5"),
     );
@@ -230,12 +219,7 @@ describe("words-and-numbers", () => {
     );
     const result = parse(p, "abc 123 def");
     expect(isFailure(result)).toBe(false);
-    expect(result).toEqual([
-      "sentence",
-      ["word", "abc"],
-      ["number", "123"],
-      ["word", "def"],
-    ]);
+    expect(result).toEqual(["sentence", ["word", "abc"], ["number", "123"], ["word", "def"]]);
   });
 });
 
@@ -278,10 +262,7 @@ describe("span and line-column metadata", () => {
 
 describe("auto-whitespace", () => {
   test("standard auto-whitespace", () => {
-    const p = parser(
-      "S = A B\n<A> = 'foo'\n<B> = #'\\d+'",
-      { autoWhitespace: "standard" },
-    );
+    const p = parser("S = A B\n<A> = 'foo'\n<B> = #'\\d+'", { autoWhitespace: "standard" });
     const result = parse(p, "foo 123");
     expect(isFailure(result)).toBe(false);
     expect(result).toEqual(["S", "foo", "123"]);
@@ -297,11 +278,13 @@ describe("case insensitive", () => {
 
 describe("combinator API", () => {
   test("build parser from combinators", () => {
-    const grammarMap = new Map(Object.entries({
-      ...Object.fromEntries(ebnf("A = 'a'*") as Map<string, any>),
-      S: alt(nt("A"), nt("B")),
-      B: (ebnf("'b'+") as any),
-    }));
+    const grammarMap = new Map(
+      Object.entries({
+        ...Object.fromEntries(ebnf("A = 'a'*") as Map<string, any>),
+        S: alt(nt("A"), nt("B")),
+        B: ebnf("'b'+") as any,
+      }),
+    );
     const p = parser(grammarMap, { start: "S" });
     expect(isFailure(parse(p, "aaa"))).toBe(false);
     expect(isFailure(parse(p, "bbb"))).toBe(false);

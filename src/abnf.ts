@@ -72,9 +72,7 @@ const abnfCore = new Map<string, Parser>([
     "LWSP",
     alt(
       alt(string("\u0020"), string("\u0009")),
-      star(
-        cat(string("\u000D\u000A"), alt(string("\u0020"), string("\u0009"))),
-      ),
+      star(cat(string("\u000D\u000A"), alt(string("\u0020"), string("\u0009")))),
     ),
   ],
   ["OCTET", regexp("[\\u0000-\\u00FF]")],
@@ -168,11 +166,7 @@ function mergeCore(grammarMap: Map<string, Parser>): Map<string, Parser> {
 }
 
 function isHideTag(p: Parser): boolean {
-  return (
-    p.red !== undefined &&
-    typeof p.red !== "function" &&
-    p.red.reductionType === "raw"
-  );
+  return p.red !== undefined && typeof p.red !== "function" && p.red.reductionType === "raw";
 }
 
 function altPreservingHideTag(p1: Parser, p2: Parser): Parser {
@@ -296,10 +290,7 @@ function rulesToGrammarMap(rules: Map<string, Parser>[]): Map<string, Parser> {
 // Public API
 // ============================================================
 
-export function abnf(
-  spec: string,
-  opts?: { stringCi?: boolean },
-): Map<string, Parser> | Parser {
+export function abnf(spec: string, opts?: { stringCi?: boolean }): Map<string, Parser> | Parser {
   const oldCil = caseInsensitiveLiterals;
   try {
     if (opts?.stringCi !== undefined) {
@@ -308,10 +299,7 @@ export function abnf(
     const abnfParser = getAbnfParser();
     const tree = parse(abnfParser, "rules-or-parser", spec, false);
     if (tree instanceof Failure) {
-      throwRuntimeException(
-        "Error parsing grammar specification:\n",
-        pprintFailure(tree),
-      );
+      throwRuntimeException("Error parsing grammar specification:\n", pprintFailure(tree));
     }
 
     const normalized = normalizeResult(tree);
@@ -340,18 +328,11 @@ export function buildParser(
   const abnfParser = getAbnfParser();
   const ruleTree = parse(abnfParser, "rulelist", spec, false);
   if (ruleTree instanceof Failure) {
-    throwRuntimeException(
-      "Error parsing grammar specification:\n",
-      pprintFailure(ruleTree),
-    );
+    throwRuntimeException("Error parsing grammar specification:\n", pprintFailure(ruleTree));
   }
   const normalizedTree = normalizeResult(ruleTree);
-  const treeList = Array.isArray(normalizedTree)
-    ? normalizedTree
-    : [normalizedTree];
-  const rules = treeList.map(
-    (t) => transform(abnfTransformer, t) as Map<string, Parser>,
-  );
+  const treeList = Array.isArray(normalizedTree) ? normalizedTree : [normalizedTree];
+  const rules = treeList.map((t) => transform(abnfTransformer, t) as Map<string, Parser>);
   const grammarMap = rulesToGrammarMap(rules);
   // Get start production from first rule
   const firstRule = rules[0];

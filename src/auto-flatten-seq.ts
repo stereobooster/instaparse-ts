@@ -36,17 +36,9 @@ export class AutoFlattenSeq {
           this.dirty || obj.dirty,
         );
       }
-      return new AutoFlattenSeq(
-        [...this.v, obj],
-        this.cnt + obj.cnt,
-        true,
-      );
+      return new AutoFlattenSeq([...this.v, obj], this.cnt + obj.cnt, true);
     }
-    return new AutoFlattenSeq(
-      [...this.v, obj],
-      this.cnt + 1,
-      this.dirty,
-    );
+    return new AutoFlattenSeq([...this.v, obj], this.cnt + 1, this.dirty);
   }
 
   toArray(): unknown[] {

@@ -17,12 +17,7 @@ import type { Grammar, Parser, InstaParser } from "./types.js";
 
 function emptyResult(result: unknown): boolean {
   if (Array.isArray(result) && result.length === 1) return true;
-  if (
-    result !== null &&
-    typeof result === "object" &&
-    "tag" in result &&
-    "content" in result
-  ) {
+  if (result !== null && typeof result === "object" && "tag" in result && "content" in result) {
     const content = (result as { content: unknown[] | null }).content;
     return !content || content.length === 0;
   }
@@ -235,10 +230,7 @@ function repeatParseWithHeader(
   }
   if (outputFormat === "hiccup") {
     const result = convertAfsToVec(
-      conjFlat(
-        conjFlat(autoFlattenSeq([rootTag]), headerResult),
-        repeatResult,
-      ),
+      conjFlat(conjFlat(autoFlattenSeq([rootTag]), headerResult), repeatResult),
     );
     safeWithMeta(result, spanMeta);
     return result;
@@ -268,9 +260,7 @@ function tryRepeatingParseStrategyWithHeader(
   }
   const headerParser = c.cat(...parsers.slice(0, -1));
   const isRaw =
-    startRule.red &&
-    typeof startRule.red !== "function" &&
-    startRule.red.reductionType === "raw";
+    startRule.red && typeof startRule.red !== "function" && startRule.red.reductionType === "raw";
   return repeatParseWithHeader(
     grammar,
     headerParser,
@@ -294,18 +284,11 @@ export function tryRepeatingParseStrategy(
   if (startRule.hide) return failureSignal;
 
   const isRaw =
-    startRule.red &&
-    typeof startRule.red !== "function" &&
-    startRule.red.reductionType === "raw";
+    startRule.red && typeof startRule.red !== "function" && startRule.red.reductionType === "raw";
 
   if (isRaw) {
     if (startRule.tag === "star") {
-      return repeatParse(
-        grammar,
-        (startRule as { parser: Parser }).parser,
-        outputFormat,
-        text,
-      );
+      return repeatParse(grammar, (startRule as { parser: Parser }).parser, outputFormat, text);
     }
     if (startRule.tag === "plus") {
       const result = repeatParse(

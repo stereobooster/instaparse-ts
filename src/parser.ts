@@ -8,12 +8,7 @@ import * as cfg from "./cfg.js";
 import * as abnfMod from "./abnf.js";
 import { nodeBuilders } from "./reduction.js";
 import { tryRepeatingParseStrategy } from "./repeat.js";
-import {
-  unhideAllContent,
-  unhideTags,
-  unhideAll,
-  autoWhitespace,
-} from "./combinators.js";
+import { unhideAllContent, unhideTags, unhideAll, autoWhitespace } from "./combinators.js";
 import {
   Failure,
   type Grammar,
@@ -35,18 +30,14 @@ let defaultInputFormat: "ebnf" | "abnf" = "ebnf";
 
 export function setDefaultOutputFormat(format: OutputFormat): void {
   if (format !== "hiccup" && format !== "enlive") {
-    throwIllegalArgumentException(
-      "Invalid output format. Use 'hiccup' or 'enlive'.",
-    );
+    throwIllegalArgumentException("Invalid output format. Use 'hiccup' or 'enlive'.");
   }
   defaultOutputFormat = format;
 }
 
 export function setDefaultInputFormat(format: "ebnf" | "abnf"): void {
   if (format !== "ebnf" && format !== "abnf") {
-    throwIllegalArgumentException(
-      "Invalid input format. Use 'ebnf' or 'abnf'.",
-    );
+    throwIllegalArgumentException("Invalid input format. Use 'ebnf' or 'abnf'.");
   }
   defaultInputFormat = format;
 }
@@ -71,10 +62,7 @@ function getStandardWhitespaceParsers(): Record<string, InstaParser> {
 // Unhide helper
 // ============================================================
 
-function unhideParser(
-  p: InstaParser,
-  unhide?: "tags" | "content" | "all",
-): InstaParser {
+function unhideParser(p: InstaParser, unhide?: "tags" | "content" | "all"): InstaParser {
   if (!unhide) return p;
   switch (unhide) {
     case "content":
@@ -90,11 +78,7 @@ function unhideParser(
 // parse / parses
 // ============================================================
 
-export function parse(
-  p: InstaParser,
-  text: string,
-  options?: ParseOptions,
-): unknown {
+export function parse(p: InstaParser, text: string, options?: ParseOptions): unknown {
   const startProduction = options?.start ?? p.startProduction;
   const partial = options?.partial ?? false;
   const optimize = options?.optimize;
@@ -103,25 +87,12 @@ export function parse(
   const actualParser = unhideParser(p, unhide);
 
   if (options?.total) {
-    const nb =
-      actualParser.outputFormat === "enlive"
-        ? nodeBuilders.enlive
-        : nodeBuilders.hiccup;
-    return gll.parseTotal(
-      actualParser.grammar,
-      startProduction,
-      text,
-      partial,
-      nb,
-    );
+    const nb = actualParser.outputFormat === "enlive" ? nodeBuilders.enlive : nodeBuilders.hiccup;
+    return gll.parseTotal(actualParser.grammar, startProduction, text, partial, nb);
   }
 
   if (optimize === "memory" && !partial) {
-    const result = tryRepeatingParseStrategy(
-      actualParser,
-      text,
-      startProduction,
-    );
+    const result = tryRepeatingParseStrategy(actualParser, text, startProduction);
     if (!isFailure(result)) return result;
     return gll.parse(actualParser.grammar, startProduction, text, partial);
   }
@@ -129,11 +100,7 @@ export function parse(
   return gll.parse(actualParser.grammar, startProduction, text, partial);
 }
 
-export function* parses(
-  p: InstaParser,
-  text: string,
-  options?: ParseOptions,
-): Generator<unknown> {
+export function* parses(p: InstaParser, text: string, options?: ParseOptions): Generator<unknown> {
   const startProduction = options?.start ?? p.startProduction;
   const partial = options?.partial ?? false;
   const unhide = options?.unhide;
@@ -141,17 +108,8 @@ export function* parses(
   const actualParser = unhideParser(p, unhide);
 
   if (options?.total) {
-    const nb =
-      actualParser.outputFormat === "enlive"
-        ? nodeBuilders.enlive
-        : nodeBuilders.hiccup;
-    const results = gll.parsesTotal(
-      actualParser.grammar,
-      startProduction,
-      text,
-      partial,
-      nb,
-    );
+    const nb = actualParser.outputFormat === "enlive" ? nodeBuilders.enlive : nodeBuilders.hiccup;
+    const results = gll.parsesTotal(actualParser.grammar, startProduction, text, partial, nb);
     if (Array.isArray(results)) {
       yield* results;
     } else {
@@ -204,11 +162,7 @@ export function parser(
       built.startProduction = start;
     }
   } else if (grammarSpecification instanceof Map) {
-    built = cfg.buildParserFromCombinators(
-      grammarSpecification,
-      outputFormat,
-      start ?? null,
-    );
+    built = cfg.buildParserFromCombinators(grammarSpecification, outputFormat, start ?? null);
   } else {
     throwIllegalArgumentException(
       "Expected string or Map as grammar specification, got ",

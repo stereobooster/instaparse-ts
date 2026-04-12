@@ -3,11 +3,7 @@
  * Port of gll.cljc - the heart of instaparse.
  */
 
-import {
-  AutoFlattenSeq,
-  EMPTY as AFS_EMPTY,
-  conjFlat,
-} from "./auto-flatten-seq.js";
+import { AutoFlattenSeq, EMPTY as AFS_EMPTY, conjFlat } from "./auto-flatten-seq.js";
 import { augmentFailure } from "./failure.js";
 import { applyReduction } from "./reduction.js";
 import { combinatorsToStr } from "./print.js";
@@ -137,11 +133,7 @@ function pushStack(tramp: Tramp, item: () => void): void {
   tramp.stack.push(item);
 }
 
-function pushMessage(
-  tramp: Tramp,
-  listener: Listener,
-  result: Success,
-): void {
+function pushMessage(tramp: Tramp, listener: Listener, result: Success): void {
   const cacheKey = `${listener._id}:${result.index}`;
   const c = tramp.msgCache.get(cacheKey) ?? 0;
   const f = () => listener(result);
@@ -189,11 +181,7 @@ function makeSuccess(result: unknown, index: number): Success {
   return { result, index };
 }
 
-function pushResult(
-  tramp: Tramp,
-  nodeKey: NodeKey,
-  result: Success,
-): void {
+function pushResult(tramp: Tramp, nodeKey: NodeKey, result: Success): void {
   const node = nodeGet(tramp, nodeKey);
   const parser = nodeKey[1];
 
@@ -229,11 +217,7 @@ function pushResult(
   }
 }
 
-function pushListener(
-  tramp: Tramp,
-  nodeKey: NodeKey,
-  listener: Listener,
-): void {
+function pushListener(tramp: Tramp, nodeKey: NodeKey, listener: Listener): void {
   const alreadyExists = listenerExists(tramp, nodeKey);
   const node = nodeGet(tramp, nodeKey);
 
@@ -251,11 +235,7 @@ function pushListener(
   }
 }
 
-function pushFullListener(
-  tramp: Tramp,
-  nodeKey: NodeKey,
-  listener: Listener,
-): void {
+function pushFullListener(tramp: Tramp, nodeKey: NodeKey, listener: Listener): void {
   const alreadyExists = fullListenerExists(tramp, nodeKey);
   const node = nodeGet(tramp, nodeKey);
 
@@ -270,11 +250,7 @@ function pushFullListener(
   }
 }
 
-function pushNegativeListener(
-  tramp: Tramp,
-  creator: NodeKey,
-  negativeListener: () => void,
-): void {
+function pushNegativeListener(tramp: Tramp, creator: NodeKey, negativeListener: () => void): void {
   const index = creator[0];
   const existing = tramp.negativeListeners.get(index);
   if (existing) {
@@ -284,12 +260,7 @@ function pushNegativeListener(
   }
 }
 
-function success(
-  tramp: Tramp,
-  nodeKey: NodeKey,
-  result: unknown,
-  end: number,
-): void {
+function success(tramp: Tramp, nodeKey: NodeKey, result: unknown, end: number): void {
   pushResult(tramp, nodeKey, makeSuccess(result, end));
 }
 
@@ -309,12 +280,7 @@ function buildNodeWithMeta(
   return node;
 }
 
-function fail(
-  tramp: Tramp,
-  nodeKey: NodeKey,
-  index: number,
-  reason: FailureReason,
-): void {
+function fail(tramp: Tramp, nodeKey: NodeKey, index: number, reason: FailureReason): void {
   const current = tramp.failure;
   if (index > current.index) {
     tramp.failure = new Failure(index, [reason]);
@@ -367,13 +333,7 @@ function CatListener(
       pushListener(
         tramp,
         [result.index, parserSequence[seqIndex]],
-        CatListener(
-          newResultsSoFar,
-          parserSequence,
-          seqIndex + 1,
-          nodeKey,
-          tramp,
-        ),
+        CatListener(newResultsSoFar, parserSequence, seqIndex + 1, nodeKey, tramp),
       );
     } else {
       success(tramp, nodeKey, newResultsSoFar, result.index);
@@ -395,26 +355,14 @@ function CatFullListener(
       pushListener(
         tramp,
         [result.index, parserSequence[seqIndex]],
-        CatFullListener(
-          newResultsSoFar,
-          parserSequence,
-          seqIndex + 1,
-          nodeKey,
-          tramp,
-        ),
+        CatFullListener(newResultsSoFar, parserSequence, seqIndex + 1, nodeKey, tramp),
       );
     } else if (seqIndex < parserSequence.length) {
       // Exactly one parser remaining - use full listener
       pushFullListener(
         tramp,
         [result.index, parserSequence[seqIndex]],
-        CatFullListener(
-          newResultsSoFar,
-          parserSequence,
-          seqIndex + 1,
-          nodeKey,
-          tramp,
-        ),
+        CatFullListener(newResultsSoFar, parserSequence, seqIndex + 1, nodeKey, tramp),
       );
     } else {
       success(tramp, nodeKey, newResultsSoFar, result.index);
@@ -467,13 +415,7 @@ function PlusFullListener(
       pushListener(
         tramp,
         [result.index, parser],
-        PlusFullListener(
-          newResultsSoFar,
-          parser,
-          result.index,
-          nodeKey,
-          tramp,
-        ),
+        PlusFullListener(newResultsSoFar, parser, result.index, nodeKey, tramp),
       );
     }
   });
@@ -499,16 +441,7 @@ function RepListener(
       pushListener(
         tramp,
         [result.index, parser],
-        RepListener(
-          newResultsSoFar,
-          newN,
-          parser,
-          m,
-          n,
-          result.index,
-          nodeKey,
-          tramp,
-        ),
+        RepListener(newResultsSoFar, newN, parser, m, n, result.index, nodeKey, tramp),
       );
     }
   });
@@ -535,16 +468,7 @@ function RepFullListener(
       pushListener(
         tramp,
         [result.index, parser],
-        RepFullListener(
-          newResultsSoFar,
-          newN,
-          parser,
-          m,
-          n,
-          result.index,
-          nodeKey,
-          tramp,
-        ),
+        RepFullListener(newResultsSoFar, newN, parser, m, n, result.index, nodeKey, tramp),
       );
     }
   });
@@ -564,11 +488,7 @@ function equalsIgnoreCase(s1: string, s2: string): boolean {
   return s1.toUpperCase() === s2.toUpperCase();
 }
 
-function stringParse(
-  parser: { tag: "string"; string: string },
-  index: number,
-  tramp: Tramp,
-): void {
+function stringParse(parser: { tag: "string"; string: string }, index: number, tramp: Tramp): void {
   const s = parser.string;
   const text = tramp.text;
   const end = Math.min(text.length, index + s.length);
@@ -664,12 +584,7 @@ function charRangeParse(
     const codePoint = text.codePointAt(index)!;
     const charStr = String.fromCodePoint(codePoint);
     if (lo <= codePoint && codePoint <= hi) {
-      success(
-        tramp,
-        [index, parser],
-        charStr,
-        index + charStr.length,
-      );
+      success(tramp, [index, parser], charStr, index + charStr.length);
     } else {
       fail(tramp, [index, parser], index, {
         tag: "char",
@@ -707,11 +622,7 @@ function charRangeFullParse(
   } else {
     const codePoint = text.codePointAt(index)!;
     const charStr = String.fromCodePoint(codePoint);
-    if (
-      index + charStr.length === end &&
-      lo <= codePoint &&
-      codePoint <= hi
-    ) {
+    if (index + charStr.length === end && lo <= codePoint && codePoint <= hi) {
       success(tramp, [index, parser], charStr, end);
     } else {
       fail(tramp, [index, parser], index, {
@@ -723,22 +634,13 @@ function charRangeFullParse(
   }
 }
 
-function regexpParse(
-  parser: { tag: "regexp"; regexp: RegExp },
-  index: number,
-  tramp: Tramp,
-): void {
+function regexpParse(parser: { tag: "regexp"; regexp: RegExp }, index: number, tramp: Tramp): void {
   // Use the anchored regexp on a substring
   const text = tramp.text;
   const substring = text.substring(index);
   const match = parser.regexp.exec(substring);
   if (match) {
-    success(
-      tramp,
-      [index, parser],
-      match[0],
-      index + match[0].length,
-    );
+    success(tramp, [index, parser], match[0], index + match[0].length);
   } else {
     fail(tramp, [index, parser], index, {
       tag: "regexp",
@@ -767,11 +669,7 @@ function regexpFullParse(
   }
 }
 
-function catParse(
-  parser: { tag: "cat"; parsers: Parser[] },
-  index: number,
-  tramp: Tramp,
-): void {
+function catParse(parser: { tag: "cat"; parsers: Parser[] }, index: number, tramp: Tramp): void {
   const parsers = parser.parsers;
   pushListener(
     tramp,
@@ -793,11 +691,7 @@ function catFullParse(
   );
 }
 
-function plusParse(
-  parser: { tag: "plus"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
+function plusParse(parser: { tag: "plus"; parser: Parser }, index: number, tramp: Tramp): void {
   const inner = parser.parser;
   pushListener(
     tramp,
@@ -806,11 +700,7 @@ function plusParse(
   );
 }
 
-function plusFullParse(
-  parser: { tag: "plus"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
+function plusFullParse(parser: { tag: "plus"; parser: Parser }, index: number, tramp: Tramp): void {
   const inner = parser.parser;
   pushListener(
     tramp,
@@ -855,41 +745,19 @@ function repFullParse(
       pushListener(
         tramp,
         [index, inner],
-        RepFullListener(
-          AFS_EMPTY,
-          0,
-          inner,
-          1,
-          n,
-          index,
-          [index, parser],
-          tramp,
-        ),
+        RepFullListener(AFS_EMPTY, 0, inner, 1, n, index, [index, parser], tramp),
       );
     }
   } else {
     pushListener(
       tramp,
       [index, inner],
-      RepFullListener(
-        AFS_EMPTY,
-        0,
-        inner,
-        m,
-        n,
-        index,
-        [index, parser],
-        tramp,
-      ),
+      RepFullListener(AFS_EMPTY, 0, inner, m, n, index, [index, parser], tramp),
     );
   }
 }
 
-function starParse(
-  parser: { tag: "star"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
+function starParse(parser: { tag: "star"; parser: Parser }, index: number, tramp: Tramp): void {
   const inner = parser.parser;
   pushListener(
     tramp,
@@ -899,11 +767,7 @@ function starParse(
   success(tramp, [index, parser], null, index);
 }
 
-function starFullParse(
-  parser: { tag: "star"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
+function starFullParse(parser: { tag: "star"; parser: Parser }, index: number, tramp: Tramp): void {
   const inner = parser.parser;
   if (index === tramp.text.length) {
     success(tramp, [index, parser], null, index);
@@ -916,11 +780,7 @@ function starFullParse(
   }
 }
 
-function altParse(
-  parser: { tag: "alt"; parsers: Parser[] },
-  index: number,
-  tramp: Tramp,
-): void {
+function altParse(parser: { tag: "alt"; parsers: Parser[] }, index: number, tramp: Tramp): void {
   for (const p of parser.parsers) {
     pushListener(tramp, [index, p], NodeListener([index, parser], tramp));
   }
@@ -932,11 +792,7 @@ function altFullParse(
   tramp: Tramp,
 ): void {
   for (const p of parser.parsers) {
-    pushFullListener(
-      tramp,
-      [index, p],
-      NodeListener([index, parser], tramp),
-    );
+    pushFullListener(tramp, [index, p], NodeListener([index, parser], tramp));
   }
 }
 
@@ -949,9 +805,7 @@ function orderedAltParse(
   const nodeKeyP2: NodeKey = [index, parser.parser2];
   const listener = NodeListener([index, parser], tramp);
   pushListener(tramp, nodeKeyP1, listener);
-  pushNegativeListener(tramp, nodeKeyP1, () =>
-    pushListener(tramp, nodeKeyP2, listener),
-  );
+  pushNegativeListener(tramp, nodeKeyP1, () => pushListener(tramp, nodeKeyP2, listener));
 }
 
 function orderedAltFullParse(
@@ -963,34 +817,16 @@ function orderedAltFullParse(
   const nodeKeyP2: NodeKey = [index, parser.parser2];
   const listener = NodeListener([index, parser], tramp);
   pushFullListener(tramp, nodeKeyP1, listener);
-  pushNegativeListener(tramp, nodeKeyP1, () =>
-    pushFullListener(tramp, nodeKeyP2, listener),
-  );
+  pushNegativeListener(tramp, nodeKeyP1, () => pushFullListener(tramp, nodeKeyP2, listener));
 }
 
-function optParse(
-  parser: { tag: "opt"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
-  pushListener(
-    tramp,
-    [index, parser.parser],
-    NodeListener([index, parser], tramp),
-  );
+function optParse(parser: { tag: "opt"; parser: Parser }, index: number, tramp: Tramp): void {
+  pushListener(tramp, [index, parser.parser], NodeListener([index, parser], tramp));
   success(tramp, [index, parser], null, index);
 }
 
-function optFullParse(
-  parser: { tag: "opt"; parser: Parser },
-  index: number,
-  tramp: Tramp,
-): void {
-  pushFullListener(
-    tramp,
-    [index, parser.parser],
-    NodeListener([index, parser], tramp),
-  );
+function optFullParse(parser: { tag: "opt"; parser: Parser }, index: number, tramp: Tramp): void {
+  pushFullListener(tramp, [index, parser.parser], NodeListener([index, parser], tramp));
   if (index === tramp.text.length) {
     success(tramp, [index, parser], null, index);
   } else {
@@ -1006,13 +842,8 @@ function nonTerminalParse(
   index: number,
   tramp: Tramp,
 ): void {
-  const inner =
-    tramp.grammar.get(parser.keyword) ?? parser;
-  pushListener(
-    tramp,
-    [index, inner],
-    NodeListener([index, parser], tramp),
-  );
+  const inner = tramp.grammar.get(parser.keyword) ?? parser;
+  pushListener(tramp, [index, inner], NodeListener([index, parser], tramp));
 }
 
 function nonTerminalFullParse(
@@ -1020,13 +851,8 @@ function nonTerminalFullParse(
   index: number,
   tramp: Tramp,
 ): void {
-  const inner =
-    tramp.grammar.get(parser.keyword) ?? parser;
-  pushFullListener(
-    tramp,
-    [index, inner],
-    NodeListener([index, parser], tramp),
-  );
+  const inner = tramp.grammar.get(parser.keyword) ?? parser;
+  pushFullListener(tramp, [index, inner], NodeListener([index, parser], tramp));
 }
 
 function lookaheadParse(
@@ -1034,11 +860,7 @@ function lookaheadParse(
   index: number,
   tramp: Tramp,
 ): void {
-  pushListener(
-    tramp,
-    [index, parser.parser],
-    LookListener([index, parser], tramp),
-  );
+  pushListener(tramp, [index, parser.parser], LookListener([index, parser], tramp));
 }
 
 function lookaheadFullParse(
@@ -1091,19 +913,11 @@ function negativeLookaheadParse(
   });
 }
 
-function epsilonParse(
-  parser: { tag: "epsilon" },
-  index: number,
-  tramp: Tramp,
-): void {
+function epsilonParse(parser: { tag: "epsilon" }, index: number, tramp: Tramp): void {
   success(tramp, [index, parser], null, index);
 }
 
-function epsilonFullParse(
-  parser: { tag: "epsilon" },
-  index: number,
-  tramp: Tramp,
-): void {
+function epsilonFullParse(parser: { tag: "epsilon" }, index: number, tramp: Tramp): void {
   if (index === tramp.text.length) {
     success(tramp, [index, parser], null, index);
   } else {
@@ -1120,41 +934,71 @@ function epsilonFullParse(
 
 function parseFn(parser: Parser, index: number, tramp: Tramp): void {
   switch (parser.tag) {
-    case "nt": return nonTerminalParse(parser, index, tramp);
-    case "alt": return altParse(parser, index, tramp);
-    case "cat": return catParse(parser, index, tramp);
-    case "string": return stringParse(parser, index, tramp);
-    case "string-ci": return stringCiParse(parser, index, tramp);
-    case "char": return charRangeParse(parser, index, tramp);
-    case "epsilon": return epsilonParse(parser, index, tramp);
-    case "opt": return optParse(parser, index, tramp);
-    case "plus": return plusParse(parser, index, tramp);
-    case "rep": return repParse(parser, index, tramp);
-    case "star": return starParse(parser, index, tramp);
-    case "regexp": return regexpParse(parser, index, tramp);
-    case "look": return lookaheadParse(parser, index, tramp);
-    case "neg": return negativeLookaheadParse(parser, index, tramp);
-    case "ord": return orderedAltParse(parser, index, tramp);
+    case "nt":
+      return nonTerminalParse(parser, index, tramp);
+    case "alt":
+      return altParse(parser, index, tramp);
+    case "cat":
+      return catParse(parser, index, tramp);
+    case "string":
+      return stringParse(parser, index, tramp);
+    case "string-ci":
+      return stringCiParse(parser, index, tramp);
+    case "char":
+      return charRangeParse(parser, index, tramp);
+    case "epsilon":
+      return epsilonParse(parser, index, tramp);
+    case "opt":
+      return optParse(parser, index, tramp);
+    case "plus":
+      return plusParse(parser, index, tramp);
+    case "rep":
+      return repParse(parser, index, tramp);
+    case "star":
+      return starParse(parser, index, tramp);
+    case "regexp":
+      return regexpParse(parser, index, tramp);
+    case "look":
+      return lookaheadParse(parser, index, tramp);
+    case "neg":
+      return negativeLookaheadParse(parser, index, tramp);
+    case "ord":
+      return orderedAltParse(parser, index, tramp);
   }
 }
 
 function fullParseFn(parser: Parser, index: number, tramp: Tramp): void {
   switch (parser.tag) {
-    case "nt": return nonTerminalFullParse(parser, index, tramp);
-    case "alt": return altFullParse(parser, index, tramp);
-    case "cat": return catFullParse(parser, index, tramp);
-    case "string": return stringFullParse(parser, index, tramp);
-    case "string-ci": return stringCiFullParse(parser, index, tramp);
-    case "char": return charRangeFullParse(parser, index, tramp);
-    case "epsilon": return epsilonFullParse(parser, index, tramp);
-    case "opt": return optFullParse(parser, index, tramp);
-    case "plus": return plusFullParse(parser, index, tramp);
-    case "rep": return repFullParse(parser, index, tramp);
-    case "star": return starFullParse(parser, index, tramp);
-    case "regexp": return regexpFullParse(parser, index, tramp);
-    case "look": return lookaheadFullParse(parser, index, tramp);
-    case "neg": return negativeLookaheadParse(parser, index, tramp);
-    case "ord": return orderedAltFullParse(parser, index, tramp);
+    case "nt":
+      return nonTerminalFullParse(parser, index, tramp);
+    case "alt":
+      return altFullParse(parser, index, tramp);
+    case "cat":
+      return catFullParse(parser, index, tramp);
+    case "string":
+      return stringFullParse(parser, index, tramp);
+    case "string-ci":
+      return stringCiFullParse(parser, index, tramp);
+    case "char":
+      return charRangeFullParse(parser, index, tramp);
+    case "epsilon":
+      return epsilonFullParse(parser, index, tramp);
+    case "opt":
+      return optFullParse(parser, index, tramp);
+    case "plus":
+      return plusFullParse(parser, index, tramp);
+    case "rep":
+      return repFullParse(parser, index, tramp);
+    case "star":
+      return starFullParse(parser, index, tramp);
+    case "regexp":
+      return regexpFullParse(parser, index, tramp);
+    case "look":
+      return lookaheadFullParse(parser, index, tramp);
+    case "neg":
+      return negativeLookaheadParse(parser, index, tramp);
+    case "ord":
+      return orderedAltFullParse(parser, index, tramp);
   }
 }
 
@@ -1211,11 +1055,7 @@ function* run(tramp: Tramp): Generator<unknown> {
 // Start parser
 // ============================================================
 
-function startParser(
-  tramp: Tramp,
-  parser: Parser,
-  partial: boolean,
-): void {
+function startParser(tramp: Tramp, parser: Parser, partial: boolean): void {
   if (partial) {
     pushListener(tramp, [0, parser], TopListener(tramp));
   } else {
@@ -1229,12 +1069,7 @@ function startParser(
 
 import { nt } from "./combinators.js";
 
-export function parse(
-  grammar: Grammar,
-  start: string,
-  text: string,
-  partial: boolean,
-): unknown {
+export function parse(grammar: Grammar, start: string, text: string, partial: boolean): unknown {
   const tramp = new Tramp(grammar, text);
   const parser = nt(start);
   startParser(tramp, parser, partial);
@@ -1275,30 +1110,13 @@ export function parseTotal(
 ): unknown {
   const result = parse(grammar, start, text, partial);
   if (result instanceof Failure) {
-    return parseTotalAfterFail(
-      grammar,
-      start,
-      text,
-      result.index,
-      partial,
-      nodeBuilder,
-    );
+    return parseTotalAfterFail(grammar, start, text, result.index, partial, nodeBuilder);
   }
   return result;
 }
 
-function buildTotalFailureNode(
-  nodeBuilder: NodeBuilder,
-  start: string,
-  text: string,
-): unknown {
-  const failNode = buildNodeWithMeta(
-    nodeBuilder,
-    "instaparse/failure",
-    text,
-    0,
-    text.length,
-  );
+function buildTotalFailureNode(nodeBuilder: NodeBuilder, start: string, text: string): unknown {
+  const failNode = buildNodeWithMeta(nodeBuilder, "instaparse/failure", text, 0, text.length);
   return buildNodeWithMeta(nodeBuilder, start, failNode, 0, text.length);
 }
 

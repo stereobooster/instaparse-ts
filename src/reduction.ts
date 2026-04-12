@@ -25,10 +25,7 @@ export function enliveNonTerminalReduction(key: string): ReductionSpec {
   return { reductionType: "enlive", key };
 }
 
-export const reductionTypes: Record<
-  string,
-  (key: string) => ReductionSpec
-> = {
+export const reductionTypes: Record<string, (key: string) => ReductionSpec> = {
   hiccup: hiccupNonTerminalReduction,
   enlive: enliveNonTerminalReduction,
 };
