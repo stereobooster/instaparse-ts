@@ -1,10 +1,4 @@
-import {
-  AutoFlattenSeq,
-  EMPTY,
-  conjFlat,
-  autoFlattenSeq,
-  convertAfsToVec,
-} from "./auto-flatten-seq.js";
+import { EMPTY, conjFlat, autoFlattenSeq, convertAfsToVec } from "./auto-flatten-seq.js";
 import type { Parser, Reduction, ReductionSpec } from "./types.js";
 import { throwIllegalArgumentException } from "./util.js";
 

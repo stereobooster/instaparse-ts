@@ -11,12 +11,6 @@ import {
   ebnf,
   nt,
   alt,
-  cat,
-  string,
-  plus,
-  opt,
-  look,
-  hideTag,
 } from "../src/index.js";
 import { getMeta } from "../src/types.js";
 

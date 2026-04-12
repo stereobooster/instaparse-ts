@@ -4,15 +4,20 @@
  */
 
 import { transform } from "./transform.js";
-import { ebnf, seqNt, checkGrammar, setCaseInsensitiveLiterals, caseInsensitiveLiterals } from "./cfg.js";
+import {
+  ebnf,
+  seqNt,
+  checkGrammar,
+  setCaseInsensitiveLiterals,
+  caseInsensitiveLiterals,
+} from "./cfg.js";
 import { parse } from "./gll.js";
-import { applyStandardReductions, rawNonTerminalReduction } from "./reduction.js";
+import { applyStandardReductions } from "./reduction.js";
 import { throwRuntimeException } from "./util.js";
 import { Failure } from "./types.js";
 import type { Parser, Grammar } from "./types.js";
 import { pprintFailure } from "./failure.js";
 import {
-  Epsilon,
   opt,
   plus,
   star,
@@ -68,10 +73,7 @@ const abnfCore = new Map<string, Parser>([
     alt(
       alt(string("\u0020"), string("\u0009")),
       star(
-        cat(
-          string("\u000D\u000A"),
-          alt(string("\u0020"), string("\u0009")),
-        ),
+        cat(string("\u000D\u000A"), alt(string("\u0020"), string("\u0009"))),
       ),
     ),
   ],
@@ -148,15 +150,11 @@ function getCharCombinator(...nums: unknown[]): Parser {
   if (nums[1] === "-") {
     return unicodeChar(nums[0] as number, nums[2] as number);
   }
-  return cat(
-    ...(nums as number[]).map((n) => unicodeChar(n)),
-  );
+  return cat(...(nums as number[]).map((n) => unicodeChar(n)));
 }
 
 function mergeCore(grammarMap: Map<string, Parser>): Map<string, Parser> {
-  const usedNts = new Set(
-    [...grammarMap.values()].flatMap(seqNt),
-  );
+  const usedNts = new Set([...grammarMap.values()].flatMap(seqNt));
   const result = new Map<string, Parser>();
   for (const [k, v] of abnfCore) {
     if (usedNts.has(k) && !grammarMap.has(k)) {
@@ -226,9 +224,7 @@ const abnfTransformer: Record<string, (...args: unknown[]) => unknown> = {
   },
   "rulename-right": (...args: unknown[]) => {
     const name = args.join("");
-    return caseInsensitive
-      ? nt(name.toUpperCase())
-      : nt(name);
+    return caseInsensitive ? nt(name.toUpperCase()) : nt(name);
   },
   alternation: (...args: unknown[]) => alt(...(args as Parser[])),
   concatenation: (...args: unknown[]) => cat(...(args as Parser[])),
@@ -268,31 +264,21 @@ const abnfTransformer: Record<string, (...args: unknown[]) => unknown> = {
   look: (...args: unknown[]) => look(args[0] as Parser),
   neg: (...args: unknown[]) => neg(args[0] as Parser),
   regexp: (...args: unknown[]) => regexp(processRegexpAbnf(args[0] as string)),
-  "char-val": (...cs: unknown[]) =>
-    stringPlus((cs as string[]).join(""), true),
-  "bin-char": (...cs: unknown[]) =>
-    parseInt((cs as string[]).join(""), 2),
-  "dec-char": (...cs: unknown[]) =>
-    parseInt((cs as string[]).join(""), 10),
-  "hex-char": (...cs: unknown[]) =>
-    parseInt((cs as string[]).join(""), 16),
-  "bin-val": (...args: unknown[]) =>
-    getCharCombinator(...(args as number[])),
-  "dec-val": (...args: unknown[]) =>
-    getCharCombinator(...(args as number[])),
-  "hex-val": (...args: unknown[]) =>
-    getCharCombinator(...(args as number[])),
-  NUM: (...args: unknown[]) =>
-    parseInt((args as string[]).join(""), 10),
+  "char-val": (...cs: unknown[]) => stringPlus((cs as string[]).join(""), true),
+  "bin-char": (...cs: unknown[]) => parseInt((cs as string[]).join(""), 2),
+  "dec-char": (...cs: unknown[]) => parseInt((cs as string[]).join(""), 10),
+  "hex-char": (...cs: unknown[]) => parseInt((cs as string[]).join(""), 16),
+  "bin-val": (...args: unknown[]) => getCharCombinator(...(args as number[])),
+  "dec-val": (...args: unknown[]) => getCharCombinator(...(args as number[])),
+  "hex-val": (...args: unknown[]) => getCharCombinator(...(args as number[])),
+  NUM: (...args: unknown[]) => parseInt((args as string[]).join(""), 10),
 };
 
 // ============================================================
 // Build grammar from rules
 // ============================================================
 
-function rulesToGrammarMap(
-  rules: Map<string, Parser>[],
-): Map<string, Parser> {
+function rulesToGrammarMap(rules: Map<string, Parser>[]): Map<string, Parser> {
   let merged = new Map<string, Parser>();
   for (const rule of rules) {
     for (const [k, v] of rule) {
@@ -360,7 +346,9 @@ export function buildParser(
     );
   }
   const normalizedTree = normalizeResult(ruleTree);
-  const treeList = Array.isArray(normalizedTree) ? normalizedTree : [normalizedTree];
+  const treeList = Array.isArray(normalizedTree)
+    ? normalizedTree
+    : [normalizedTree];
   const rules = treeList.map(
     (t) => transform(abnfTransformer, t) as Map<string, Parser>,
   );
@@ -369,9 +357,7 @@ export function buildParser(
   const firstRule = rules[0];
   const startProduction = firstRule.keys().next().value as string;
   return {
-    grammar: checkGrammar(
-      applyStandardReductions(outputFormat, grammarMap),
-    ),
+    grammar: checkGrammar(applyStandardReductions(outputFormat, grammarMap)),
     startProduction,
     outputFormat,
   };

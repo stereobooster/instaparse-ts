@@ -3,7 +3,7 @@
  * Port of repeat.cljc
  */
 
-import { parse as gllParse, Tramp, TopListener, run, startParser, pushListener } from "./gll.js";
+import { Tramp, TopListener, run, pushListener } from "./gll.js";
 import * as c from "./combinators.js";
 import {
   AutoFlattenSeq,
@@ -12,7 +12,6 @@ import {
   autoFlattenSeq,
   convertAfsToVec,
 } from "./auto-flatten-seq.js";
-import { rawNonTerminalReduction } from "./reduction.js";
 import { Failure, getMeta, safeWithMeta } from "./types.js";
 import type { Grammar, Parser, InstaParser } from "./types.js";
 

@@ -8,7 +8,7 @@ import {
   EMPTY as AFS_EMPTY,
   conjFlat,
 } from "./auto-flatten-seq.js";
-import { augmentFailure, pprintFailure } from "./failure.js";
+import { augmentFailure } from "./failure.js";
 import { applyReduction } from "./reduction.js";
 import { combinatorsToStr } from "./print.js";
 import {
@@ -20,7 +20,6 @@ import {
   type FailureReason,
   safeWithMeta,
   mergeMeta,
-  metaMap,
 } from "./types.js";
 
 // ============================================================
@@ -724,24 +723,6 @@ function charRangeFullParse(
   }
 }
 
-// Cached sticky regexps per parser
-const stickyRegexpCache = new WeakMap<object, RegExp>();
-
-function getStickyRegexp(parser: { regexp: RegExp }): RegExp {
-  let re = stickyRegexpCache.get(parser);
-  if (!re) {
-    // The regexp already has ^ prepended (done in combinators.ts regexp()),
-    // but for sticky matching, we use the 'y' flag with the original source.
-    // Remove the ^(?:...) wrapper and use sticky flag instead.
-    const source = parser.regexp.source;
-    const flags = parser.regexp.flags.replace(/[gy]/g, "");
-    // Use sticky flag for efficient matching at specific index
-    re = new RegExp(source, flags + "y");
-    stickyRegexpCache.set(parser, re);
-  }
-  return re;
-}
-
 function regexpParse(
   parser: { tag: "regexp"; regexp: RegExp },
   index: number,
@@ -1247,7 +1228,6 @@ function startParser(
 // ============================================================
 
 import { nt } from "./combinators.js";
-import { nodeBuilders } from "./reduction.js";
 
 export function parse(
   grammar: Grammar,

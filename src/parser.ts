@@ -14,7 +14,6 @@ import {
   unhideAll,
   autoWhitespace,
 } from "./combinators.js";
-import { parserToStr } from "./print.js";
 import {
   Failure,
   type Grammar,

@@ -1,9 +1,7 @@
 import type {
   Parser,
   EpsilonParser,
-  Reduction,
   Grammar,
-  ReductionSpec,
 } from "./types.js";
 import {
   rawNonTerminalReduction,

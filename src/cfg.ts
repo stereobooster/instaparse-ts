@@ -79,9 +79,9 @@ const doubleQuotedString = /^"[^"\\]*(?:\\.[^"\\]*)*"/;
 const doubleQuotedRegexp = /^#"[^"\\]*(?:\\.[^"\\]*)*"/;
 const insideComment = /^(?:(?!(?:\(\*|\*\)))[\s\S])*/;
 const ws = /^[,\s]*/;
-const nonTerminalRe = /^[^, \r\t\n<>(){}\[\]+*?:=|'"#&!;./]+/;
+const nonTerminalRe = /^[^, \r\t\n<>(){}[\]+*?:=|'"#&!;./]+/;
 const nonTerminalNamespaceAllowedRe =
-  /^[^, \r\t\n<>(){}\[\]+*?:=|'"#&!;/.][^, \r\t\n<>(){}\[\]+*?:=|'"#&!;]*/;
+  /^[^, \r\t\n<>(){}[\]+*?:=|'"#&!;/.][^, \r\t\n<>(){}[\]+*?:=|'"#&!;]*/;
 
 const optWhitespace = hide(nt("opt-whitespace"));
 
