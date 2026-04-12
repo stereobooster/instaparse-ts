@@ -29,8 +29,8 @@
     "@vitest/coverage-v8": "^4.1.4",
     "oxfmt": "^0.44.0",
     "oxlint": "^1.59.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.4.0",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.2",
     "vitest": "^4.1.4"
   }
 }
